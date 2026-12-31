@@ -6,6 +6,7 @@ from ddgs import DDGS
 from pydantic import BaseModel
 from ddgs.exceptions import DDGSException
 
+from app.links import looks_like_product
 from app.naming import call_gemini
 
 class Queries(BaseModel):
@@ -54,9 +55,6 @@ Suggest 3 SPECIFIC products as Christmas gifts for this interest, ideally ones m
 Each "name" must be a real brand + product name (e.g. "Garmin Forerunner 165", "Lululemon Align Leggings"), never a category like "running gear".
 "why": one sentence on why it fits."""
     return json.loads(call_gemini(prompt, schema=IdeaList))["ideas"]
-
-BAD_URL_PARTS = ["/s?k=", "/market/", "/browse/", "/collections/", "/search", "/w/", "/clp/", "/shop/",
-                 "runrepeat.com", "reddit.com", "youtube.com"]
 
 def looks_like_product(url):
     return not any(part in url for part in BAD_URL_PARTS)
