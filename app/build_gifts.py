@@ -22,6 +22,12 @@ def main():
     for theme_id, name, reason in themes:
         print(f"\n=== {name} ===")
         _, gifts = find_gifts(name, reason)
+
+        # A failed search returns no gifts, so keep the old ones
+        if not gifts:
+            print("no gifts found, keeping existing ones")
+            continue
+        
         with psycopg.connect(DATABASE_URL) as conn:
             # Rerunning replaces a theme's gifts (instead of duplicates)
             conn.execute("DELETE FROM gifts WHERE theme_id = %s", (theme_id,))
