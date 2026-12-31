@@ -11,7 +11,7 @@ from app.schemas import Pin
 
 from concurrent.futures import ThreadPoolExecutor
 
-model = SentenceTransformer("clip-ViT-B-32", device="mps")
+model = SentenceTransformer("clip-ViT-B-32")
 
 def load_image(url: str) -> Image.Image:
     data = urllib.request.urlopen(url, timeout=10).read()
