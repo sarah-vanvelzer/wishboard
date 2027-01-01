@@ -4,6 +4,8 @@
 Turns 22,000+ saved Pinterest pins into themes and a ranked Christmas gift list,
 using CLIP embeddings, clustering, and an LLM agent.
 
+**See it live:** [wishboard.sarahvanvelzer.com](https://wishboard.sarahvanvelzer.com) (a saved copy of my list, so it runs without the database)
+
 ![Wishboard web page](docs/screenshot.png)
 
 ## How it works
