@@ -1,36 +1,218 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Wishboard 🎄</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sarah's Christmas List</title>
+
+  <!-- DM Sans is the body font. The others are free lookalikes for when static/fonts is empty -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Young+Serif&display=swap">
+
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; background: #fdf8f3; color: #2b2b2b; }
-    h1 { margin-bottom: 4px; }
-    .theme { background: white; border-radius: 14px; padding: 18px 22px; margin: 18px 0; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-    .gift { margin: 12px 0; }
-    .gift a { font-weight: 600; color: #b3261e; text-decoration: none; }
-    .gift p { margin: 4px 0 0; color: #666; font-size: 14px; }
+    @font-face { font-family: "Wish Display"; src: url("/static/fonts/Tanker-Regular.otf"); font-display: swap; }
+    @font-face { font-family: "Wish Numbers"; src: url("/static/fonts/GrillagesSemibold.otf"); font-display: swap; }
+
+    :root {
+      --pink: #eb7695;
+      --tag: #f8cfd8;
+      --tag-hover: #f3b5c4;
+      --cream: #f8f1e1;
+      --ink: #311c18;
+      --green: #1f5a3c;
+      --display: "Wish Display", "Anton", sans-serif;
+      --numbers: "Wish Numbers", "Young Serif", serif;
+      --text: "DM Sans", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 18px/1.5 var(--text); font-synthesis: none; text-wrap: pretty; }
+    h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; text-transform: uppercase; overflow-wrap: break-word; }
+    h1 { font-size: clamp(52px, 9vw, 116px); line-height: 1; }
+    h2 { margin-bottom: 12px; font-size: clamp(44px, 5vw, 56px); line-height: 1; letter-spacing: .01em; }
+    h3 { font-size: 28px; line-height: 1.1; letter-spacing: .015em; }
+    p { margin: 0; }
+    a { color: var(--ink); }
+    .wrap { max-width: 1168px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header { background: var(--pink); padding: 64px 0 56px; }
+    .stats[hidden] { display: none; }
+    .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 24px; font-size: 16px; line-height: 1.4; }
+    .stats strong { display: block; margin-bottom: 4px; font-family: var(--numbers); font-size: 36px; font-weight: 400; line-height: 1.1; }
+    .stats svg { width: 28px; }
+
+    /* Themes */
+    main.wrap { display: flex; flex-direction: column; gap: 112px; padding-top: 96px; padding-bottom: 96px; }
+    .theme { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "pins head" "pins gifts"; grid-template-rows: auto 1fr; gap: 24px clamp(40px, 5vw, 64px); }
+    .theme:nth-child(even) { grid-template-areas: "head pins" "gifts pins"; }
+    .theme.no-pins { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "gifts"; }
+    .head { grid-area: head; }
+    .gifts { grid-area: gifts; display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+
+    /* Pin collage: three columns, and each pin keeps its own shape */
+    .pins { grid-area: pins; align-self: start; display: flex; align-items: flex-start; gap: 12px; min-height: 320px; }
+    .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+    .col img { display: block; width: 100%; aspect-ratio: var(--ratio); object-fit: cover; border-radius: 16px; }
+
+    /* Gift tags */
+    .tag { position: relative; padding: 24px 24px 24px 64px; background: var(--tag); clip-path: polygon(28px 0, 100% 0, 100% 100%, 28px 100%, 0 calc(100% - 28px), 0 28px); transition: background-color .15s; }
+    .tag::before { content: ""; position: absolute; left: 24px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: var(--cream); }
+    .tag:hover { background: var(--tag-hover); }
+    .tag:has(a:focus-visible) { box-shadow: inset 0 0 0 4px var(--green); }
+    .tag p { margin: 4px 0 8px; }
+    .tag a { font-weight: 500; outline: none; }
+    .tag a::after { content: ""; position: absolute; inset: 0; } /* makes the whole tag clickable */
+
+    /* Medium windows and tablets: one column, with the pins in a single row */
+    @media (max-width: 1000px) {
+      main.wrap { gap: 80px; padding-top: 64px; padding-bottom: 64px; }
+      .theme, .theme:nth-child(even) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pins" "gifts"; grid-template-rows: none; gap: 20px; }
+      .theme.no-pins { grid-template-areas: "head" "gifts"; }
+      .pins { min-height: 0; }
+      .col { display: contents; }
+      .col img { flex: var(--ratio) 1 0; width: auto; min-width: 0; } /* wider pins get more room, so heights match */
+      .gifts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+      .tag:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    }
+
+    /* Phones: pins go back to three columns */
+    @media (max-width: 640px) {
+      .wrap { padding: 0 20px; }
+      header { padding: 48px 0 40px; }
+      main.wrap { gap: 64px; padding-top: 48px; padding-bottom: 48px; }
+      .pins { gap: 8px; }
+      .col { display: flex; gap: 8px; }
+      .col img { flex: none; width: 100%; border-radius: 12px; }
+      .stats { gap: 10px; font-size: 14px; }
+      .stats strong { font-size: 26px; }
+      .stats svg { width: 20px; }
+      .tag { padding: 20px 20px 20px 56px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .tag { transition: none; } }
   </style>
 </head>
 <body>
-  <h1>Sarah's Christmas List 🎄</h1>
-  <p>Generated from 22,911 Pinterest pins.</p>
-  <div id="list">Loading…</div>
+  <header>
+    <div class="wrap">
+      <h1>Sarah’s Christmas list</h1>
+      <div class="stats" id="stats" hidden>
+        <div><strong id="pin-count"></strong>saved pins</div>
+        <svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M1 8h25M19 1l7 7-7 7"/></svg>
+        <div><strong id="theme-count"></strong>themes</div>
+        <svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M1 8h25M19 1l7 7-7 7"/></svg>
+        <div><strong id="gift-count"></strong>turned into gifts</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="list"><p>Loading the list…</p></main>
 
   <script>
-    fetch("/wishlist")
-      .then(res => res.json())
-      .then(themes => {
-        document.getElementById("list").innerHTML = themes.map(t => `
-          <div class="theme">
-            <h2>${t.theme}</h2>
-            ${t.gifts.map(g => `
-              <div class="gift">
-                <a href="${g.link}" target="_blank">${g.name}</a>
-                <p>${g.why}</p>
-              </div>`).join("")}
-          </div>`).join("");
+    const list = document.getElementById("list");
+
+    // Makes an element. textContent shows text as plain text, so a stray "<" can't break the page
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    // Loads one image. Gives back null if the pin was deleted from Pinterest
+    function loadImage(url) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.alt = "";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
       });
+    }
+
+    // Adds the pins once we know their real shapes: tallest first, always into the shortest column
+    async function fillCollage(collage, urls) {
+      const images = (await Promise.all(urls.map(loadImage))).filter(Boolean);
+      if (images.length === 0) {
+        collage.closest(".theme").classList.add("no-pins");
+        collage.remove();
+        return;
+      }
+      const columns = Array.from({ length: Math.min(3, images.length) }, () => ({ node: el("div", "col"), height: 0 }));
+      const pins = images.map(img => ({ img, height: Math.min(img.naturalHeight / img.naturalWidth, 2) })); // very long pins get trimmed
+      pins.sort((a, b) => b.height - a.height);
+      for (const { img, height } of pins) {
+        const shortest = columns.reduce((a, b) => (b.height < a.height ? b : a));
+        img.style.setProperty("--ratio", 1 / height);
+        shortest.node.append(img);
+        shortest.height += height;
+      }
+      collage.append(...columns.map(c => c.node));
+    }
+
+    function makeCollage(theme) {
+      const collage = el("div", "pins");
+      collage.setAttribute("role", "img");
+      collage.setAttribute("aria-label", `Pins from ${theme.theme}`);
+      fillCollage(collage, theme.pins);
+      return collage;
+    }
+
+    function makeTag(gift) {
+      const tag = el("li", "tag");
+      tag.append(el("h3", "", gift.name), el("p", "", gift.why));
+      if (/^https?:\/\//.test(gift.link)) {
+        const shop = new URL(gift.link).hostname.replace("www.", "");
+        const link = el("a", "", `View at ${shop}`);
+        link.href = gift.link;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.setAttribute("aria-label", `${gift.name}, view at ${shop}`);
+        tag.append(link);
+      }
+      return tag;
+    }
+
+    function makeTheme(theme) {
+      const section = el("section", theme.pins.length ? "theme" : "theme no-pins");
+      const head = el("div", "head");
+      head.append(
+        el("h2", "", theme.theme),
+        el("p", "", `You saved ${theme.size.toLocaleString()} pins like these. Scored ${theme.giftability}/10 for gifting.`),
+      );
+      const gifts = el("ul", "gifts");
+      gifts.append(...theme.gifts.map(makeTag));
+      section.append(head);
+      if (theme.pins.length) section.append(makeCollage(theme));
+      section.append(gifts);
+      return section;
+    }
+
+    async function getJSON(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url} returned ${res.status}`);
+      return res.json();
+    }
+
+    async function load() {
+      try {
+        const [themes, wishlist] = await Promise.all([getJSON("/themes"), getJSON("/wishlist")]);
+        if (wishlist.length === 0) {
+          list.replaceChildren(el("p", "", "No gifts yet. Run build_gifts to fill the list."));
+          return;
+        }
+        const pinCount = themes.reduce((total, t) => total + t.size, 0);
+        document.getElementById("pin-count").textContent = pinCount.toLocaleString();
+        document.getElementById("theme-count").textContent = themes.length;
+        document.getElementById("gift-count").textContent = `Top ${wishlist.length}`;
+        document.getElementById("stats").hidden = false;
+        list.replaceChildren(...wishlist.map(makeTheme));
+      } catch (error) {
+        console.error(error);
+        list.replaceChildren(el("p", "", "The list didn’t load. Check that the app and database are running, then refresh."));
+      }
+    }
+
+    load();
   </script>
 </body>
 </html>

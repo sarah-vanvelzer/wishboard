@@ -6,7 +6,7 @@ from ddgs import DDGS
 from pydantic import BaseModel
 from ddgs.exceptions import DDGSException
 
-from app.links import looks_like_product
+from app.links import link_works, looks_like_product, matches_name
 from app.naming import call_gemini
 
 class Queries(BaseModel):
@@ -37,7 +37,7 @@ def search(query, n=5, attempts=3):
     time.sleep(3)
     for attempt in range(attempts):
         try:
-            results = DDGS().text(query, max_results=n)
+            results = DDGS().text(query, region="ca-en", max_results=n)
             return [r for r in results if "bing.com/aclick" not in r["href"]]
         except DDGSException as e:
             wait = 5 * 2 ** attempt
@@ -51,18 +51,21 @@ def suggest_products(theme_name, results):
 Gift guide search results:
 {lines}
 
-Suggest 3 SPECIFIC products as Christmas gifts for this interest, ideally ones mentioned above.
+Suggest 6 SPECIFIC products as Christmas gifts for this interest, ideally ones mentioned above.
 Each "name" must be a real brand + product name (e.g. "Garmin Forerunner 165", "Lululemon Align Leggings"), never a category like "running gear".
+The brand must be the company that makes the product, never a magazine, blog, or review site like Vogue or RTINGS.
 "why": one sentence on why it fits."""
     return json.loads(call_gemini(prompt, schema=IdeaList))["ideas"]
 
 def verify_product(name):
-    results = search(name, n=5)
-    for r in results:
-        if looks_like_product(r["href"]):
-            return {"link": r["href"], "source": r["title"]}
+    for r in search(f"{name} buy", n=10):
+        link, title = r["href"], r["title"]
+        if looks_like_product(link) and matches_name(name, title) and link_works(link):
+            return {"link": link, "source": title}
     return None
 
+
+GIFTS_PER_THEME = 3
 
 def find_gifts(theme_name, reason):
     queries = plan_queries(theme_name, reason)
@@ -74,6 +77,8 @@ def find_gifts(theme_name, reason):
         return queries, []
     gifts = []
     for idea in suggest_products(theme_name, results):
+        if len(gifts) == GIFTS_PER_THEME:
+            break
         found = verify_product(idea["name"])
         if found:
             gifts.append({**idea, **found})

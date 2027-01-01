@@ -9,6 +9,8 @@ def test_verify_skips_bad_links(monkeypatch):
     ]
     # Swap the real search for one that returns our fake results
     monkeypatch.setattr(agent, "search", lambda query, n=5: fake_results)
+    # Pretend the page loads, so the test never goes online
+    monkeypatch.setattr(agent, "link_works", lambda url: True)
 
     result = agent.verify_product("Trail Socks")
 

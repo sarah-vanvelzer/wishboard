@@ -1,4 +1,4 @@
-from app.links import looks_like_product
+from app.links import looks_like_product, matches_name
 
 
 def test_accepts_product_page():
@@ -11,3 +11,12 @@ def test_rejects_search_page():
 
 def test_rejects_reddit():
     assert looks_like_product("https://reddit.com/r/trailsocks") == False
+
+
+def test_rejects_article():
+    assert looks_like_product("https://www.vogue.com/article/fall-2026-dress-trends") == False
+
+
+def test_title_must_match_the_gift():
+    assert matches_name("Garmin Forerunner 165", "Garmin Forerunner 165 Running Watch") == True
+    assert matches_name("Garmin Forerunner 165", "Nike Pegasus Running Shoes") == False

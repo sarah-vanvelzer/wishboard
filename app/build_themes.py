@@ -5,6 +5,7 @@ from collections import defaultdict
 
 import psycopg
 
+from app.boards import split_boards
 from app.cluster import load_embeddings, run_kmeans
 from app.db import DATABASE_URL
 from app.naming import name_cluster
@@ -15,6 +16,7 @@ def main():
     ids, matrix = load_embeddings()
     labels = [int(l) for l in run_kmeans(matrix)]
     pins = {p.source_id: p for p in parse_export("data/pinterest_export/pins")}
+    labels = split_boards(labels, [pins[i].board for i in ids])
 
     groups = defaultdict(list)
     for i, l in zip(ids, labels):
