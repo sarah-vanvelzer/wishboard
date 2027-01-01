@@ -27,14 +27,32 @@ def list_themes():
         ).fetchall()
 
 
+PINS_PER_THEME = 5
+
+
+def get_theme_pins(conn, cluster):
+    # Average every pin in the theme, then take the pins closest to that average
+    rows = conn.execute("""
+        SELECT image_url FROM pins
+        WHERE cluster = %(cluster)s AND image_url IS NOT NULL AND embedding IS NOT NULL
+        ORDER BY embedding <=> (SELECT AVG(embedding) FROM pins WHERE cluster = %(cluster)s)
+        LIMIT %(limit)s
+    """, {"cluster": cluster, "limit": PINS_PER_THEME}).fetchall()
+    return [r["image_url"] for r in rows]
+
+
 @app.get("/wishlist")
 def wishlist():
     with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
         # Combine the two tables (matching theme_id to theme's id)
         rows = conn.execute("""
-            SELECT t.id AS theme_id, t.name AS theme, g.name, g.why, g.link
+            SELECT t.id AS theme_id, t.name AS theme, t.cluster, t.giftability, t.reason, t.size,
+                   g.name, g.why, g.link
             FROM gifts g
             JOIN themes t ON t.id = g.theme_id
             ORDER BY t.score DESC
         """).fetchall()
-        return group_gifts(rows)
+        themes = group_gifts(rows)
+        for theme in themes:
+            theme["pins"] = get_theme_pins(conn, theme["cluster"])
+    return themes

@@ -3,7 +3,10 @@ from app.wishlist import group_gifts
 
 # Makes a fake database row
 def make_row(theme_id, theme, name):
-    return {"theme_id": theme_id, "theme": theme, "name": name, "why": "", "link": ""}
+    return {
+        "theme_id": theme_id, "theme": theme, "cluster": 0, "giftability": 9,
+        "reason": "", "size": 10, "name": name, "why": "", "link": "",
+    }
 
 
 def test_groups_gifts_from_same_theme():
