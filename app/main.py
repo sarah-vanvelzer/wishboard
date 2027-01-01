@@ -4,6 +4,7 @@ from psycopg.rows import dict_row
 from fastapi.responses import FileResponse
 
 from app.db import DATABASE_URL
+from app.wishlist import group_gifts
 
 app = FastAPI()
 
@@ -36,8 +37,4 @@ def wishlist():
             JOIN themes t ON t.id = g.theme_id
             ORDER BY t.score DESC
         """).fetchall()
-    grouped = {}
-    for r in rows:
-        theme = grouped.setdefault(r["theme_id"], {"theme": r["theme"], "gifts": []})
-        theme["gifts"].append({"name": r["name"], "why": r["why"], "link": r["link"]})
-    return list(grouped.values())
+        return group_gifts(rows)
