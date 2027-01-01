@@ -56,9 +56,6 @@ Each "name" must be a real brand + product name (e.g. "Garmin Forerunner 165", "
 "why": one sentence on why it fits."""
     return json.loads(call_gemini(prompt, schema=IdeaList))["ideas"]
 
-def looks_like_product(url):
-    return not any(part in url for part in BAD_URL_PARTS)
-
 def verify_product(name):
     results = search(name, n=5)
     for r in results:
