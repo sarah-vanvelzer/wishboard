@@ -1,17 +1,19 @@
-# Wishboard 🎄
+# Wishboard
 ![CI](https://github.com/sarah-vanvelzer/wishboard/actions/workflows/ci.yml/badge.svg)
 
 Turns 22,000+ saved Pinterest pins into themes and a ranked Christmas gift list,
 using CLIP embeddings, clustering, and an LLM agent.
 
+![Wishboard web page](docs/screenshot.png)
+
 ## How it works
 1. **Parse**: reads the Pinterest data export (HTML) into a shared `Pin` format
 2. **Store**: saves pins to PostgreSQL (deduplicated with a UNIQUE constraint)
 3. **Embed**: CLIP turns each pin's image into a 512-d vector, stored with pgvector
-4. **Cluster**: k-means groups similar pins into 20 themes
+4. **Cluster**: k-means groups pins that look alike into 20 themes, and chosen boards (like `prayers`) get their own
 5. **Name & rank**: Gemini names each theme and scores how giftable it is (structured output)
-6. **Find gifts**: an agent plans searches, suggests specific products, and verifies them with web search
-7. **Serve**: FastAPI exposes `/themes` and `/wishlist`, plus a simple web page
+6. **Find gifts**: an agent plans searches, suggests specific products, and keeps only the ones it can find a working product page for
+7. **Serve**: FastAPI exposes `/themes` and `/wishlist`, plus a responsive web page
 
 ## Try it with sample data
 You need Python 3.12+ and PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension.
@@ -67,12 +69,21 @@ Gemini API, DuckDuckGo search
 
 ## Engineering notes
 - Resumable batch jobs (chunked, skip already-processed rows)
-- Retry with exponential backoff for temporary API errors; fail fast on permanent ones
+- Retry with exponential backoff for temporary Gemini errors; fail fast on permanent ones
 - Request throttling for the search API
 - LLM outputs constrained with Pydantic schemas; gift links come from real search results, not the LLM
+- Every gift link is checked: it has to look like a single product page, match the gift's name, and not be a 404
+- Each theme shows varied pins: start with the most typical one, then keep adding the one least like those already picked
+- Tests run in CI with fake search and LLM results, so they never go online
+
+## A bug I liked fixing
+One theme was called "Christian Faith and Prayer", but its pins were mostly random quotes.
+CLIP groups pins by how they look, and a prayer quote looks a lot like any other quote.
+Only 331 of its 1,889 pins came from my `prayers` board, while the other 223 prayer pins were scattered across other themes.
+Giving that board its own theme brought all 554 together.
 
 ## Known limitations / next steps
-- Some gift links point to category or article pages; next: check links load and look like product pages
-- Prefer Canadian retailers
-- Check that each link matches the suggested gift
+- Prices and stock aren't checked
+- Searches try Canadian results first, but many links still go to US stores
+- Boards that get their own theme are picked by hand in `app/boards.py`
 - Cloud deployment
