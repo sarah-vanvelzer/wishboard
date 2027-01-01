@@ -30,7 +30,7 @@ def list_themes():
         ).fetchall()
 
 
-PINS_PER_THEME = 6
+PINS_PER_THEME = 8
 
 
 def get_theme_pins(conn, cluster):

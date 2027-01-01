@@ -5,7 +5,7 @@ import psycopg
 from app.agent import find_gifts
 from app.db import DATABASE_URL
 
-TOP_N = 6
+TOP_N = 7
 MIN_GIFTABILITY = 5
 
 

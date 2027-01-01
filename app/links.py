@@ -5,13 +5,23 @@ import urllib.request
 # Pages that are never a single product
 BAD_URL_PARTS = ["/s?k=", "/market/", "/browse/", "/collections/", "/search", "/w/", "/clp/", "/shop/",
                  "/article", "/blog", "/reviews/", "/best-",
-                 "runrepeat.com", "reddit.com", "youtube.com"]
+                 "runrepeat.com", "reddit.com", "youtube.com",
+                 # Secondhand listings: one person's used item, gone once it sells
+                 "poshmark.", "ebay.", "depop.", "mercari.", "thredup.", "therealreal.", "vinted."]
 
 # What shops usually put in the link to one product: amazon /dp/, etsy /listing/, walmart /ip/...
 PRODUCT_URL_PARTS = ["/dp/", "/gp/product/", "/products/", "/product/", "/p/", "/pd/", "/ip/", "/listing/", "/t/"]
 
 # Words too common to prove that two names are the same product
 COMMON_WORDS = {"the", "and", "for", "with", "women", "womens", "gift"}
+
+
+# Matches mens, men's and "for men", but not women's
+MENS = re.compile(r"(?<!wo)\bmen'?s?\b", re.IGNORECASE)
+
+
+def is_mens(text):
+    return bool(MENS.search(text.replace("’", "'")))
 
 
 def looks_like_product(url):

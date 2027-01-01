@@ -13,11 +13,12 @@
     @font-face { font-family: "Wish Numbers"; src: url("/static/fonts/GrillagesSemibold.otf"); font-display: swap; }
 
     :root {
-      --pink: #eb7695;
+      --header: #8c1f3d;
       --tag: #f8cfd8;
       --tag-hover: #f3b5c4;
       --cream: #f8f1e1;
       --ink: #311c18;
+      --soft-ink: #5f453f;
       --green: #1f5a3c;
       --display: "Wish Display", "Anton", sans-serif;
       --numbers: "Wish Numbers", "Young Serif", serif;
@@ -27,66 +28,59 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--cream); color: var(--ink); font: 18px/1.5 var(--text); font-synthesis: none; text-wrap: pretty; }
     h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; text-transform: uppercase; overflow-wrap: break-word; }
-    h1 { font-size: clamp(52px, 9vw, 116px); line-height: 1; }
-    h2 { margin-bottom: 12px; font-size: clamp(44px, 5vw, 56px); line-height: 1; letter-spacing: .01em; }
-    h3 { font-size: 28px; line-height: 1.1; letter-spacing: .015em; }
+    h1 { font-size: clamp(48px, 9vw, 116px); line-height: 1; text-wrap: balance; }
+    h2 { margin-bottom: 8px; font-size: clamp(40px, 4.4vw, 48px); line-height: 1; letter-spacing: .01em; }
+    h3 { font-size: 24px; line-height: 1.1; letter-spacing: .015em; }
     p { margin: 0; }
     a { color: var(--ink); }
     .wrap { max-width: 1168px; margin: 0 auto; padding: 0 24px; }
 
     /* Header */
-    header { background: var(--pink); padding: 64px 0 56px; }
+    header { color: var(--cream); background: var(--header); padding: 64px 0; }
     .stats[hidden] { display: none; }
-    .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 24px; font-size: 16px; line-height: 1.4; }
-    .stats strong { display: block; margin-bottom: 4px; font-family: var(--numbers); font-size: 36px; font-weight: 400; line-height: 1.1; }
-    .stats svg { width: 28px; }
+    .stats { --number: 36px; display: flex; align-items: flex-start; gap: clamp(8px, 3.5vw, 32px); margin-top: 24px; font-size: 16px; line-height: 1.5; }
+    .stats strong { display: block; margin-bottom: 4px; font-family: var(--numbers); font-size: var(--number); font-weight: 400; line-height: 1.1; white-space: nowrap; }
+    .stats svg { flex: none; width: 28px; height: calc(var(--number) * 1.1); } /* same height as the numbers, so arrows line up with them */
 
     /* Themes */
-    main.wrap { display: flex; flex-direction: column; gap: 112px; padding-top: 96px; padding-bottom: 96px; }
-    .theme { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "pins head" "pins gifts"; grid-template-rows: auto 1fr; gap: 24px clamp(40px, 5vw, 64px); }
+    main.wrap { display: flex; flex-direction: column; gap: 96px; padding-top: 96px; padding-bottom: 96px; }
+    .theme { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "pins head" "pins gifts"; grid-template-rows: auto 1fr; gap: 24px clamp(48px, 5vw, 64px); }
     .theme:nth-child(even) { grid-template-areas: "head pins" "gifts pins"; }
     .theme.no-pins { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "gifts"; }
     .head { grid-area: head; }
-    .gifts { grid-area: gifts; display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+    .gifts { grid-area: gifts; display: flex; flex-direction: column; gap: 12px; align-self: start; margin: 0; padding: 0; list-style: none; }
 
-    /* Pin collage: three columns, and each pin keeps its own shape */
-    .pins { grid-area: pins; align-self: start; display: flex; align-items: flex-start; gap: 12px; min-height: 320px; }
-    .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-    .col img { display: block; width: 100%; aspect-ratio: var(--ratio); object-fit: cover; border-radius: 16px; }
+    /* Pin collage: rows of pins. The script sets each row's height so the collage fits its space */
+    .pins { grid-area: pins; align-self: start; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .row { display: flex; gap: 12px; }
+    .row img { flex: var(--ratio) 1 0; min-width: 0; height: 100%; object-fit: cover; border-radius: 14px; }
 
     /* Gift tags */
-    .tag { position: relative; padding: 24px 24px 24px 64px; background: var(--tag); clip-path: polygon(28px 0, 100% 0, 100% 100%, 28px 100%, 0 calc(100% - 28px), 0 28px); transition: background-color .15s; }
-    .tag::before { content: ""; position: absolute; left: 24px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: var(--cream); }
+    .tag { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 16px 24px 16px 56px; background: var(--tag); font-size: 16px; line-height: 1.5; clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 22px); transition: background-color .15s; }
+    .tag::before { content: ""; position: absolute; left: 24px; top: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--cream); }
     .tag:hover { background: var(--tag-hover); }
     .tag:has(a:focus-visible) { box-shadow: inset 0 0 0 4px var(--green); }
-    .tag p { margin: 4px 0 8px; }
-    .tag a { font-weight: 500; outline: none; }
+    .tag p { max-width: 60ch; margin: 4px 0; color: var(--soft-ink); }
+    .tag a { align-self: start; font-weight: 500; text-underline-offset: 3px; outline: none; }
     .tag a::after { content: ""; position: absolute; inset: 0; } /* makes the whole tag clickable */
 
-    /* Medium windows and tablets: one column, with the pins in a single row */
+    /* Medium windows and tablets: one column */
     @media (max-width: 1000px) {
-      main.wrap { gap: 80px; padding-top: 64px; padding-bottom: 64px; }
-      .theme, .theme:nth-child(even) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pins" "gifts"; grid-template-rows: none; gap: 20px; }
+      main.wrap { gap: 64px; padding-top: 64px; padding-bottom: 64px; }
+      .theme, .theme:nth-child(even) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pins" "gifts"; grid-template-rows: none; gap: 16px; }
       .theme.no-pins { grid-template-areas: "head" "gifts"; }
-      .pins { min-height: 0; }
-      .col { display: contents; }
-      .col img { flex: var(--ratio) 1 0; width: auto; min-width: 0; } /* wider pins get more room, so heights match */
-      .gifts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
-      .tag:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .gifts { align-self: stretch; }
     }
 
-    /* Phones: pins go back to three columns */
+    /* Phones */
     @media (max-width: 640px) {
-      .wrap { padding: 0 20px; }
-      header { padding: 48px 0 40px; }
-      main.wrap { gap: 64px; padding-top: 48px; padding-bottom: 48px; }
-      .pins { gap: 8px; }
-      .col { display: flex; gap: 8px; }
-      .col img { flex: none; width: 100%; border-radius: 12px; }
-      .stats { gap: 10px; font-size: 14px; }
-      .stats strong { font-size: 26px; }
+      .wrap { padding: 0 24px; }
+      header { padding: 48px 0; }
+      main.wrap { gap: 64px; padding-top: 48px; padding-bottom: 64px; }
+      .pins, .row { gap: 8px; }
+      .row img { border-radius: 10px; }
+      .stats { --number: 28px; font-size: 14px; }
       .stats svg { width: 20px; }
-      .tag { padding: 20px 20px 20px 56px; }
     }
     @media (prefers-reduced-motion: reduce) { .tag { transition: none; } }
   </style>
@@ -129,24 +123,79 @@
       });
     }
 
-    // Adds the pins once we know their real shapes: tallest first, always into the shortest column
+    // Every way to split the pins into rows of 2 to 6, like [3, 3] or [2, 4]
+    function rowSplits(count) {
+      if (count === 0) return [[]];
+      const splits = [];
+      for (let first = Math.min(2, count); first <= Math.min(6, count); first++) {
+        for (const rest of rowSplits(count - first)) splits.push([first, ...rest]);
+      }
+      return splits;
+    }
+
+    // Lays the pins out in rows. Inside a row every pin is the same height and keeps its shape
+    function layOut(collage, images) {
+      const section = collage.closest(".theme");
+      const width = collage.clientWidth;
+      if (!section || width === 0) return;
+      const gap = parseFloat(getComputedStyle(collage).rowGap);
+      const sideBySide = matchMedia("(min-width: 1001px)").matches;
+      const phone = matchMedia("(max-width: 640px)").matches;
+
+      // Side by side, the pins should be exactly as tall as the text next to them
+      let target = null;
+      if (sideBySide) {
+        const head = section.querySelector(".head");
+        const gifts = section.querySelector(".gifts");
+        target = gifts.getBoundingClientRect().bottom - head.getBoundingClientRect().top;
+      }
+
+      let best = null;
+      const most = target ? images.length : Math.min(6, images.length);
+      const fewest = target ? Math.min(3, images.length) : most;
+      for (let count = most; count >= fewest; count--) {
+        for (const split of rowSplits(count)) {
+          if (!target && split.length !== (phone && count > 3 ? 2 : 1)) continue;
+          let start = 0;
+          const rows = split.map(size => {
+            const pins = images.slice(start, (start += size));
+            const ratios = pins.reduce((sum, img) => sum + img.ratio, 0);
+            return { pins, height: (width - gap * (size - 1)) / ratios };
+          });
+          const gaps = gap * (rows.length - 1);
+          const height = rows.reduce((sum, row) => sum + row.height, 0);
+          const scale = target ? (target - gaps) / height : 1;
+          // Less cropping is better, and so are rows of similar height
+          const uneven = Math.max(...rows.map(row => row.height)) / Math.min(...rows.map(row => row.height));
+          const cost = Math.abs(Math.log(scale)) + 0.5 * Math.log(uneven);
+          if (!best || cost < best.cost - 0.001) best = { rows, scale, cost };
+        }
+      }
+
+      collage.replaceChildren(...best.rows.map(({ pins, height }) => {
+        const row = el("div", "row");
+        row.style.height = `${height * best.scale}px`;
+        row.append(...pins);
+        return row;
+      }));
+    }
+
     async function fillCollage(collage, urls) {
       const images = (await Promise.all(urls.map(loadImage))).filter(Boolean);
+      const section = collage.closest(".theme");
       if (images.length === 0) {
-        collage.closest(".theme").classList.add("no-pins");
+        section.classList.add("no-pins");
         collage.remove();
         return;
       }
-      const columns = Array.from({ length: Math.min(3, images.length) }, () => ({ node: el("div", "col"), height: 0 }));
-      const pins = images.map(img => ({ img, height: Math.min(img.naturalHeight / img.naturalWidth, 2) })); // very long pins get trimmed
-      pins.sort((a, b) => b.height - a.height);
-      for (const { img, height } of pins) {
-        const shortest = columns.reduce((a, b) => (b.height < a.height ? b : a));
-        img.style.setProperty("--ratio", 1 / height);
-        shortest.node.append(img);
-        shortest.height += height;
+      for (const img of images) {
+        img.ratio = Math.max(img.naturalWidth / img.naturalHeight, 0.5); // very long pins get trimmed
+        img.style.setProperty("--ratio", img.ratio);
       }
-      collage.append(...columns.map(c => c.node));
+      // Lay out now, and again whenever the window or the text next to the pins changes size
+      const observer = new ResizeObserver(() => layOut(collage, images));
+      observer.observe(section.querySelector(".head"));
+      observer.observe(section.querySelector(".gifts"));
     }
 
     function makeCollage(theme) {
@@ -162,7 +211,7 @@
       tag.append(el("h3", "", gift.name), el("p", "", gift.why));
       if (/^https?:\/\//.test(gift.link)) {
         const shop = new URL(gift.link).hostname.replace("www.", "");
-        const link = el("a", "", `View at ${shop}`);
+        const link = el("a", "", shop);
         link.href = gift.link;
         link.target = "_blank";
         link.rel = "noopener";
@@ -176,7 +225,7 @@
       const section = el("section", theme.pins.length ? "theme" : "theme no-pins");
       const head = el("div", "head");
       head.append(
-        el("h2", "", theme.theme),
+        el("h2", "", theme.theme.replace(/ and /gi, " & ")),
         el("p", "", `You saved ${theme.size.toLocaleString()} pins like these. Scored ${theme.giftability}/10 for gifting.`),
       );
       const gifts = el("ul", "gifts");
